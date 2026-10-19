@@ -29,17 +29,17 @@ const DEMO_MODES: Mode[] = [
 const DEMO_SENSORS: Sensors = { soilMoisture: 58, temperature: 24, humidity: 33, light: 81, waterLevel: 12 };
 
 const cfg = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL as string | undefined,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined,
+  apiKey: import.meta.env["VITE_FIREBASE_API_KEY"] as string | undefined,
+  authDomain: import.meta.env["VITE_FIREBASE_AUTH_DOMAIN"] as string | undefined,
+  databaseURL: import.meta.env["VITE_FIREBASE_DATABASE_URL"] as string | undefined,
+  projectId: import.meta.env["VITE_FIREBASE_PROJECT_ID"] as string | undefined,
 };
 export const firebaseConfigured = Boolean(cfg.apiKey && cfg.databaseURL);
 
 async function db() {
   const { initializeApp, getApps } = await import("firebase/app");
   const d = await import("firebase/database");
-  const app = getApps()[0] ?? initializeApp(cfg);
+  const app = getApps()[0] ?? initializeApp(cfg as Record<string, string>);
   return { d, database: d.getDatabase(app) };
 }
 
@@ -81,6 +81,6 @@ export function usePlantData() {
     }
   };
 
-  const mode = modes.find((m) => m.id === modeId) ?? modes[0];
+  const mode = modes.find((m) => m.id === modeId) ?? modes[0] ?? DEMO_MODES[0]!;
   return { sensors, connected, setConnected, modes, mode, setModeId };
 }

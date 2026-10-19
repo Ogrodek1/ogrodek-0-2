@@ -114,7 +114,7 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
 
   const send = async () => {
     const bt = (navigator as Navigator & { bluetooth?: any }).bluetooth;
-    if (!bt) return toast.error("Bluetooth isn't supported in this browser. Try Chrome on Android or desktop.");
+    if (!bt) { toast.error("Bluetooth isn't supported in this browser. Try Chrome on Android or desktop."); return; }
     setBusy(true);
     try {
       const device = await bt.requestDevice({ acceptAllDevices: true, optionalServices: [SERVICE_UUID] });

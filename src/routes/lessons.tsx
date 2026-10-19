@@ -27,7 +27,7 @@ const offsets = ["ml-0", "ml-16", "ml-24", "ml-12", "-ml-8"];
 
 function Lessons() {
   const [t, setT] = useState(0);
-  const theme = themes[t];
+  const theme = themes[t] ?? themes[0]!;
   return (
     <AppShell title="Lessons">
       <div className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-1">
