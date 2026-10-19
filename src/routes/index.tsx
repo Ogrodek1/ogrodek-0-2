@@ -53,7 +53,7 @@ function Stats() {
 
       <section className="rounded-3xl bg-card p-4 shadow-soft">
         <div className="h-64">
-          <ResponsiveContainer>
+          <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 24, right: 0, left: 0, bottom: 0 }}>
               <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
               <YAxis hide domain={[0, 100]} />
@@ -94,7 +94,7 @@ function Stats() {
             >
               <Leaf className="h-5 w-5 text-primary" />
               <span className="flex-1 font-semibold">{m.name}</span>
-              <span className="text-xs text-muted-foreground">💡 {m.ranges.light.min}%+ · 💧 {m.ranges.soilMoisture.min}%+</span>
+              <span className="flex items-center gap-1 text-xs text-muted-foreground"><Sun className="h-3 w-3" />{m.ranges.light.min}%+ <Droplet className="ml-1 h-3 w-3" />{m.ranges.soilMoisture.min}%+</span>
               {m.id === mode.id && <Check className="h-4 w-4 text-primary" />}
             </button>
           ))}
