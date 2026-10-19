@@ -35,15 +35,14 @@ function CalendarPage() {
   const ref = useRef<HTMLDivElement>(null);
   const key = format(date, "yyyy-MM-dd");
 
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     setNotes(JSON.parse(localStorage.getItem(KEY) || "{}"));
+    setLoaded(true);
   }, []);
   useEffect(() => {
-    if (ref.current) ref.current.innerHTML = notes[key] ?? "";
-  }, [key, notes === undefined]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (ref.current && !ref.current.innerHTML) ref.current.innerHTML = notes[key] ?? "";
-  }, [notes]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (loaded && ref.current) ref.current.innerHTML = notes[key] ?? "";
+  }, [key, loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = () => {
     const html = ref.current?.innerHTML ?? "";
