@@ -28,27 +28,16 @@ const DEMO_MODES: Mode[] = [
 ];
 const DEMO_SENSORS: Sensors = { soilMoisture: 58, temperature: 24, humidity: 33, light: 81, waterLevel: 12 };
 
-const cfg = {
-  apiKey: import.meta.env["VITE_FIREBASE_API_KEY"] as string | undefined,
-  authDomain: import.meta.env["VITE_FIREBASE_AUTH_DOMAIN"] as string | undefined,
-  databaseURL: import.meta.env["VITE_FIREBASE_DATABASE_URL"] as string | undefined,
-  projectId: import.meta.env["VITE_FIREBASE_PROJECT_ID"] as string | undefined,
-};
-export const firebaseConfigured = Boolean(cfg.apiKey && cfg.databaseURL);
+export const firebaseConfigured = true;
 
-async function db() {
-  const { initializeApp, getApps } = await import("firebase/app");
-  const d = await import("firebase/database");
-  const app = getApps()[0] ?? initializeApp(cfg as Record<string, string>);
-  return { d, database: d.getDatabase(app) };
-}
+const num = (v: unknown, fb: number) => (typeof v === "number" ? v : typeof v === "string" && v !== "" && !isNaN(+v) ? +v : fb);
 
 /**
  * Realtime Database layout:
- *   device/sensors {soilMoisture, temperature, humidity, light, waterLevel}
- *   device/connected  boolean
- *   device/mode       mode id
- *   modes/{id}        {name, ranges:{<sensor>:{min,max}}}
+ *   device/sensors {soilMoisture, temperature, humidity, light, waterLevel}  (read)
+ *   device/connected  boolean                                               (read)
+ *   device/mode, device/modeName, device/modeRanges                         (written by app)
+ *   modes/{id}        {name, ranges:{<sensor>:{min,max}}}                   (optional, read)
  */
 export function usePlantData() {
   const [sensors, setSensors] = useState<Sensors>(DEMO_SENSORS);
@@ -57,27 +46,46 @@ export function usePlantData() {
   const [modeId, setModeIdState] = useState("default");
 
   useEffect(() => {
-    if (!firebaseConfigured) return;
-    const offs: (() => void)[] = [];
-    db().then(({ d, database }) => {
-      offs.push(d.onValue(d.ref(database, "device/sensors"), (s) => s.exists() && setSensors(s.val())));
-      offs.push(d.onValue(d.ref(database, "device/connected"), (s) => setConnected(Boolean(s.val()))));
-      offs.push(d.onValue(d.ref(database, "device/mode"), (s) => s.exists() && setModeIdState(s.val())));
-      offs.push(
-        d.onValue(d.ref(database, "modes"), (s) => {
-          const v = s.val() as Record<string, Omit<Mode, "id">> | null;
-          if (v) setModes(Object.entries(v).map(([id, m]) => ({ id, ...m })));
-        }),
-      );
-    });
-    return () => offs.forEach((o) => o());
+    let alive = true;
+    const load = async () => {
+      try {
+        const { readPlantDb } = await import("./firebase.functions");
+        const root = await readPlantDb();
+        if (!alive) return;
+        const s = root?.device?.sensors ?? root?.sensors;
+        if (s) {
+          setSensors((p) => ({
+            soilMoisture: num(s.soilMoisture ?? s.soil, p.soilMoisture),
+            temperature: num(s.temperature ?? s.temp, p.temperature),
+            humidity: num(s.humidity, p.humidity),
+            light: num(s.light, p.light),
+            waterLevel: num(s.waterLevel ?? s.water, p.waterLevel),
+          }));
+        }
+        if (root?.device?.connected !== undefined) setConnected(Boolean(root.device.connected));
+        else if (s) setConnected(true);
+        if (typeof root?.device?.mode === "string") setModeIdState(root.device.mode);
+        if (root?.modes && typeof root.modes === "object") {
+          setModes(Object.entries(root.modes as Record<string, Omit<Mode, "id">>).map(([id, m]) => ({ id, ...m })));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    load();
+    const t = setInterval(load, 5000);
+    return () => { alive = false; clearInterval(t); };
   }, []);
 
   const setModeId = async (id: string) => {
     setModeIdState(id);
-    if (firebaseConfigured) {
-      const { d, database } = await db();
-      await d.set(d.ref(database, "device/mode"), id);
+    const m = modes.find((x) => x.id === id);
+    if (!m) return;
+    try {
+      const { writeModeDb } = await import("./firebase.functions");
+      await writeModeDb({ data: { id: m.id, name: m.name, ranges: m.ranges } });
+    } catch (e) {
+      console.error(e);
     }
   };
 
