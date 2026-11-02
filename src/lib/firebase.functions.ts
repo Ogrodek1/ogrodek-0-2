@@ -21,10 +21,10 @@ export const writeModeDb = createServerFn({ method: "POST" })
     z.object({ id: z.string().max(64), name: z.string().max(100), ranges: z.record(z.string(), rangeSchema) }).parse(d),
   )
   .handler(async ({ data }) => {
-    const res = await fetch(url("device"), {
+    const res = await fetch(url("plant_systems/system_id_123"), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: data.id, modeName: data.name, modeRanges: data.ranges }),
+      body: JSON.stringify({ current_mode: data.id, mode_name: data.name, mode_ranges: data.ranges }),
     });
     if (!res.ok) throw new Error(`Database write failed (${res.status})`);
     return { ok: true };

@@ -52,19 +52,20 @@ export function usePlantData() {
         const { readPlantDb } = await import("./firebase.functions");
         const root = await readPlantDb();
         if (!alive) return;
-        const s = root?.device?.sensors ?? root?.sensors;
+        const sys = Object.values((root?.plant_systems ?? {}) as Record<string, any>)[0] ?? root?.device ?? {};
+        const s = sys.stats ?? sys.sensors;
         if (s) {
           setSensors((p) => ({
-            soilMoisture: num(s.soilMoisture ?? s.soil, p.soilMoisture),
+            soilMoisture: num(s.soil_moisture ?? s.soilMoisture, p.soilMoisture),
             temperature: num(s.temperature ?? s.temp, p.temperature),
             humidity: num(s.humidity, p.humidity),
-            light: num(s.light, p.light),
-            waterLevel: num(s.waterLevel ?? s.water, p.waterLevel),
+            light: num(s.light_level ?? s.light, p.light),
+            waterLevel: num(s.water_level ?? s.waterLevel, p.waterLevel),
           }));
         }
-        if (root?.device?.connected !== undefined) setConnected(Boolean(root.device.connected));
+        if (sys.linked !== undefined) setConnected(Boolean(sys.linked));
         else if (s) setConnected(true);
-        if (typeof root?.device?.mode === "string") setModeIdState(root.device.mode);
+        if (typeof sys.current_mode === "string") setModeIdState(sys.current_mode);
         if (root?.modes && typeof root.modes === "object") {
           setModes(Object.entries(root.modes as Record<string, Omit<Mode, "id">>).map(([id, m]) => ({ id, ...m })));
         }
