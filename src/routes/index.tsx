@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis, LabelList } from "recharts";
-import { Check, Droplet, Sun, Thermometer, Cloud, GlassWater, Link2, Wifi, Leaf } from "lucide-react";
+import { Check, Droplet, Sun, Thermometer, Cloud, GlassWater, Link2, Wifi, WifiOff, Leaf, Bluetooth } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,14 @@ const WRITE_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 
 function Stats() {
   const { sensors, connected, setConnected, modes, mode, setModeId } = usePlantData();
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const upd = () => setOnline(navigator.onLine);
+    upd();
+    window.addEventListener("online", upd);
+    window.addEventListener("offline", upd);
+    return () => { window.removeEventListener("online", upd); window.removeEventListener("offline", upd); };
+  }, []);
   const data = SENSORS.map((s) => {
     const v = sensors[s.key];
     return { ...s, value: v, pct: Math.min(100, (v / s.max) * 100), status: levelStatus(v, mode.ranges[s.key]) };
@@ -39,6 +47,11 @@ function Stats() {
 
   return (
     <AppShell title="Statistics">
+      {!online && (
+        <div role="status" className="mb-3 flex items-center gap-2 rounded-2xl bg-warn/15 px-3 py-2 text-sm font-semibold text-foreground">
+          <WifiOff className="h-4 w-4" />No Wi-Fi connection — showing last known readings
+        </div>
+      )}
       <div className="mb-4 flex items-center justify-between rounded-3xl bg-card p-4 shadow-soft">
         {connected ? (
           <p className="flex items-center gap-2 font-bold text-primary">
@@ -51,7 +64,7 @@ function Stats() {
         <LinkDialog onLinked={() => setConnected(true)} />
       </div>
 
-      <section className="rounded-3xl bg-card p-4 shadow-soft">
+      <section className={`rounded-3xl bg-card p-4 shadow-soft transition-opacity ${online ? "" : "opacity-40 grayscale"}`}>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 24, right: 0, left: 0, bottom: 0 }}>
@@ -110,22 +123,39 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
   const [ssid, setSsid] = useState("");
   const [pass, setPass] = useState("");
   const [busy, setBusy] = useState(false);
-  const networks = ["Home_WiFi", "Garden-5G", "TP-Link_2A4F", "Neighbors"];
+  const [device, setDevice] = useState<any>(null);
+  const [ch, setCh] = useState<any>(null);
 
-  const send = async () => {
+  const connect = async () => {
     const bt = (navigator as Navigator & { bluetooth?: any }).bluetooth;
     if (!bt) { toast.error("Bluetooth isn't supported in this browser. Try Chrome on Android or desktop."); return; }
     setBusy(true);
     try {
-      const device = await bt.requestDevice({ acceptAllDevices: true, optionalServices: [SERVICE_UUID] });
-      const server = await device.gatt.connect();
-      const ch = await (await server.getPrimaryService(SERVICE_UUID)).getCharacteristic(WRITE_UUID);
+      const dev = await bt.requestDevice({ acceptAllDevices: true, optionalServices: [SERVICE_UUID] });
+      const server = await dev.gatt.connect();
+      const c = await (await server.getPrimaryService(SERVICE_UUID)).getCharacteristic(WRITE_UUID);
+      dev.addEventListener("gattserverdisconnected", () => { setDevice(null); setCh(null); });
+      setDevice(dev);
+      setCh(c);
+      toast.success(`Connected to ${dev.name ?? "device"}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't connect");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const send = async () => {
+    if (!ch) return;
+    setBusy(true);
+    try {
       await ch.writeValue(new TextEncoder().encode(JSON.stringify({ ssid, password: pass })));
       toast.success("Wi-Fi details sent to your device");
       onLinked();
+      setPass("");
       setOpen(false);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't connect");
+      toast.error(e instanceof Error ? e.message : "Couldn't send");
     } finally {
       setBusy(false);
     }
@@ -138,17 +168,17 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
       </DialogTrigger>
       <DialogContent className="rounded-3xl">
         <DialogHeader><DialogTitle>Link your device</DialogTitle></DialogHeader>
-        <p className="text-sm text-muted-foreground">Choose a Wi-Fi network to send to the device over Bluetooth.</p>
-        <div className="grid gap-2">
-          {networks.map((n) => (
-            <button key={n} onClick={() => setSsid(n)} className={`flex items-center gap-2 rounded-xl border p-2.5 text-sm ${ssid === n ? "border-primary bg-secondary" : "border-border"}`}>
-              <Wifi className="h-4 w-4 text-primary" />{n}
-            </button>
-          ))}
+        <div className="flex items-center justify-between rounded-2xl border border-border p-3">
+          <span className="flex items-center gap-2 text-sm">
+            <Bluetooth className="h-4 w-4 text-primary" />
+            {device ? <b>{device.name ?? "Device"} connected</b> : "Step 1: connect via Bluetooth"}
+          </span>
+          {!device && <Button size="sm" variant="secondary" disabled={busy} onClick={connect} className="rounded-full">{busy ? "…" : "Connect"}</Button>}
         </div>
-        <Input placeholder="Network name" value={ssid} onChange={(e) => setSsid(e.target.value)} />
-        <Input placeholder="Password" type="password" value={pass} onChange={(e) => setPass(e.target.value)} />
-        <Button disabled={!ssid || busy} onClick={send} className="rounded-full">{busy ? "Connecting…" : "Send via Bluetooth"}</Button>
+        <p className="text-sm text-muted-foreground">Step 2: enter your Wi-Fi name and password.</p>
+        <Input placeholder="Wi-Fi network name" value={ssid} onChange={(e) => setSsid(e.target.value)} disabled={!device} />
+        <Input placeholder="Wi-Fi password" type="password" value={pass} onChange={(e) => setPass(e.target.value)} disabled={!device} />
+        <Button disabled={!device || !ssid || busy} onClick={send} className="rounded-full"><Wifi className="h-4 w-4" />{busy ? "Sending…" : "Send to device"}</Button>
       </DialogContent>
     </Dialog>
   );
