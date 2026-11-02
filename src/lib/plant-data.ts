@@ -50,7 +50,7 @@ export function usePlantData() {
     const load = async () => {
       try {
         const { readPlantDb } = await import("./firebase.functions");
-        const root = await readPlantDb();
+        const root: any = await readPlantDb();
         if (!alive) return;
         const sys = Object.values((root?.plant_systems ?? {}) as Record<string, any>)[0] ?? root?.device ?? {};
         const s = sys.stats ?? sys.sensors;
