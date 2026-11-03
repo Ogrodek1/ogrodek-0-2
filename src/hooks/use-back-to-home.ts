@@ -79,6 +79,7 @@ export function useBackToHome() {
       // The screen the user was on when the press came in.
       const from = stack[cursor] ?? window.location.pathname;
       const path = cleanPath(window.location.pathname);
+      console.debug("[back]", JSON.stringify({ from, path, stack: stack.slice(), cursor }));
       if (cursor + 1 < stack.length && stack[cursor + 1] === path) cursor += 1;
       else if (cursor - 1 >= 0 && stack[cursor - 1] === path) cursor -= 1;
       else {
