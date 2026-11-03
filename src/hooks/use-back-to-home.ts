@@ -4,6 +4,12 @@ import { useRouter } from "@tanstack/react-router";
 const SENTINEL_STATE = { sproutBackSentinel: true };
 let sentinelPushed = false;
 
+/** Where one back press should land: the badges screen steps back to Profile. */
+export function backTargetFor(path: string): "/profile" | "/" {
+  const clean = path.replace(/\/+$/, "") || "/";
+  return clean === "/achievements" ? "/profile" : "/";
+}
+
 function dialogIsOpen() {
   return document.querySelector('[role="dialog"]') !== null;
 }
