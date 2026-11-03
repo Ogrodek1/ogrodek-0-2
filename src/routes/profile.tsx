@@ -93,20 +93,17 @@ function SettingsSheet({ name, setName }: { name: string; setName: (n: string) =
             <label className="text-sm font-semibold">{t("Language")}</label>
             <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
               <SelectTrigger className="rounded-xl">
-                <span className="flex items-center gap-2">
-                  <FlagIcon lang={lang} className="h-4 w-4" />
-                  <SelectValue />
-                </span>
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="en" textValue="English">
-                  <span className="flex items-center gap-2"><FlagIcon lang="en" />English</span>
+                  <span className="flex items-center gap-2"><FlagIcon lang="en" className="h-4 w-4" />English</span>
                 </SelectItem>
                 <SelectItem value="ru" textValue="Русский">
-                  <span className="flex items-center gap-2"><FlagIcon lang="ru" />Русский</span>
+                  <span className="flex items-center gap-2"><FlagIcon lang="ru" className="h-4 w-4" />Русский</span>
                 </SelectItem>
                 <SelectItem value="be" textValue="Беларуская">
-                  <span className="flex items-center gap-2"><FlagIcon lang="be" />Беларуская</span>
+                  <span className="flex items-center gap-2"><FlagIcon lang="be" className="h-4 w-4" />Беларуская</span>
                 </SelectItem>
               </SelectContent>
             </Select>
