@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanstack/react-router";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { AppShell } from "@/components/AppShell";
@@ -40,7 +40,7 @@ describe("Header connection icons", () => {
 
   it("shows the Bluetooth mark green and names the device once linked", () => {
     renderShell();
-    setBluetoothStatus(true, "Ogrodek");
+    act(() => setBluetoothStatus(true, "Ogrodek"));
 
     expect(bluetoothIcon()).toHaveClass("text-good");
     expect(bluetoothIcon()).toHaveAccessibleName("Bluetooth: connected to Ogrodek");
@@ -49,10 +49,10 @@ describe("Header connection icons", () => {
   it("shows the Wi-Fi mark red while the phone has no connection", () => {
     renderShell();
 
-    setOnlineStatus(false);
+    act(() => setOnlineStatus(false));
     expect(wifiIcon()).toHaveClass("text-bad");
 
-    setOnlineStatus(true);
+    act(() => setOnlineStatus(true));
     expect(wifiIcon()).toHaveClass("text-good");
   });
 });
