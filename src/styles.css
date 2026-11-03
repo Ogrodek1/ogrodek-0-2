@@ -55,6 +55,7 @@
   --color-warn: var(--warn);
   --color-bad: var(--bad);
   --color-gold: var(--gold);
+  --color-crystal: var(--crystal);
   --font-sans: "Nunito", system-ui, sans-serif;
   --font-display: "Comfortaa", "Nunito", sans-serif;
   --shadow-soft: var(--shadow-soft);
@@ -93,6 +94,7 @@
   --warn: oklch(0.75 0.15 65);
   --bad: oklch(0.62 0.19 30);
   --gold: oklch(0.8 0.14 85);
+  --crystal: oklch(0.62 0.16 245);
   --chart-1: var(--good); --chart-2: var(--warn); --chart-3: var(--bad); --chart-4: var(--primary); --chart-5: var(--accent);
   --sidebar: oklch(1 0 0); --sidebar-foreground: var(--foreground); --sidebar-primary: var(--primary); --sidebar-primary-foreground: var(--primary-foreground); --sidebar-accent: var(--secondary); --sidebar-accent-foreground: var(--foreground); --sidebar-border: var(--border); --sidebar-ring: var(--ring);
   --shadow-soft: 0 8px 24px -12px color-mix(in oklab, var(--primary) 35%, transparent);
