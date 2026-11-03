@@ -12,7 +12,7 @@ const PALETTE = {
   green: "#3f7a52",
 };
 
-function Frame({ children, className, label }: { children: React.ReactNode; className?: string; label: string }) {
+function Frame({ children, className, label }: { children: React.ReactNode; className?: string | undefined; label: string }) {
   const id = useId();
   return (
     <svg
@@ -66,9 +66,3 @@ export function FlagIcon({ lang, className }: { lang: Lang; className?: string }
     </Frame>
   );
 }
-
-export const FLAGS: Record<Lang, { label: string }> = {
-  en: { label: "English" },
-  ru: { label: "Русский" },
-  be: { label: "Беларуская" },
-};
