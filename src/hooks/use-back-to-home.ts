@@ -41,9 +41,9 @@ export function useBackToHome() {
         return;
       }
 
-      const path = window.location.pathname.replace(/\/+$/, "") || "/";
-      if (path === "/achievements") void router.navigate({ to: "/profile" });
-      else if (path !== "/") void router.navigate({ to: "/" });
+      const target = backTargetFor(window.location.pathname);
+      const current = window.location.pathname.replace(/\/+$/, "") || "/";
+      if (current !== target) void router.navigate({ to: target });
     };
 
     window.addEventListener("popstate", onPopState);
