@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
+import { ru, be, enGB } from "date-fns/locale";
 import { Bold, Italic, Underline, Trash2 } from "lucide-react";
 import { useT, useLang } from "@/lib/i18n";
 import { AppShell } from "@/components/AppShell";
@@ -69,6 +70,7 @@ function CalendarPage() {
       <div className="rounded-3xl bg-card p-2 shadow-soft">
         <Calendar
           mode="single"
+          locale={{ en: enGB, ru, be }[lang]}
           selected={date}
           onSelect={(d) => d && setDate(d)}
           modifiers={{ noted }}
