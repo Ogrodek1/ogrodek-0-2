@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { useRouter } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 
 const SENTINEL_STATE = { sproutBackSentinel: true };
 let sentinelPushed = false;
@@ -14,17 +14,28 @@ function dialogIsOpen() {
   return document.querySelector('[role="dialog"]') !== null;
 }
 
+function cleanPath(path: string) {
+  return path.replace(/\/+$/, "") || "/";
+}
+
 /**
  * One press of the phone's back button always lands somewhere sensible:
- * - from the badges screen or the settings panel, back returns to the screen
- *   they live on (Profile);
- * - from anywhere else it returns to the home screen.
+ * - an open panel (Settings) closes and the screen it sits on stays put;
+ * - the badges screen steps back to Profile;
+ * - anywhere else it returns to the home screen.
  *
  * It works by keeping one spare history entry of its own, so the first back
  * press is spent on that entry instead of leaving the app.
  */
 export function useBackToHome() {
   const router = useRouter();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // The screen the user was on when the back press came in.
+  const fromRef = useRef(pathname);
+
+  useEffect(() => {
+    fromRef.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     if (!sentinelPushed) {
@@ -33,17 +44,17 @@ export function useBackToHome() {
     }
 
     const onPopState = () => {
+      const from = fromRef.current;
+      const target = dialogIsOpen() ? from : backTargetFor(from);
+
       if (dialogIsOpen()) {
-        // Back closes the open panel rather than leaving the screen, so put the
-        // spare entry back for the next press.
+        // Make sure the open panel closes even if the screen behind it stayed mounted.
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-        window.history.pushState(SENTINEL_STATE, "");
-        return;
       }
 
-      const target = backTargetFor(window.location.pathname);
-      const current = window.location.pathname.replace(/\/+$/, "") || "/";
-      if (current !== target) void router.navigate({ to: target });
+      if (cleanPath(window.location.pathname) !== cleanPath(target)) {
+        void router.navigate({ to: target as never, replace: true });
+      }
     };
 
     window.addEventListener("popstate", onPopState);
