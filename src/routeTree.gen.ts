@@ -15,6 +15,7 @@ import { Route as AiRouteImport } from './routes/ai'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as LessonsRouteImport } from './routes/lessons'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as LessonWhatPlantsNeedRouteImport } from './routes/lesson.what-plants-need'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LessonWhatPlantsNeedRoute = LessonWhatPlantsNeedRouteImport.update({
+  id: '/lesson/what-plants-need',
+  path: '/lesson/what-plants-need',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/lessons': typeof LessonsRoute
   '/profile': typeof ProfileRoute
+  '/lesson/what-plants-need': typeof LessonWhatPlantsNeedRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/lessons': typeof LessonsRoute
   '/profile': typeof ProfileRoute
+  '/lesson/what-plants-need': typeof LessonWhatPlantsNeedRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,13 +79,27 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/lessons': typeof LessonsRoute
   '/profile': typeof ProfileRoute
+  '/lesson/what-plants-need': typeof LessonWhatPlantsNeedRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/achievements' | '/ai' | '/calendar' | '/lessons' | '/profile'
+    | '/'
+    | '/achievements'
+    | '/ai'
+    | '/calendar'
+    | '/lessons'
+    | '/profile'
+    | '/lesson/what-plants-need'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/achievements' | '/ai' | '/calendar' | '/lessons' | '/profile'
+  to:
+    | '/'
+    | '/achievements'
+    | '/ai'
+    | '/calendar'
+    | '/lessons'
+    | '/profile'
+    | '/lesson/what-plants-need'
   id:
     | '__root__'
     | '/'
@@ -86,6 +108,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/lessons'
     | '/profile'
+    | '/lesson/what-plants-need'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,6 +118,7 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   LessonsRoute: typeof LessonsRoute
   ProfileRoute: typeof ProfileRoute
+  LessonWhatPlantsNeedRoute: typeof LessonWhatPlantsNeedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lesson/what-plants-need': {
+      id: '/lesson/what-plants-need'
+      path: '/lesson/what-plants-need'
+      fullPath: '/lesson/what-plants-need'
+      preLoaderRoute: typeof LessonWhatPlantsNeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -151,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   LessonsRoute: LessonsRoute,
   ProfileRoute: ProfileRoute,
+  LessonWhatPlantsNeedRoute: LessonWhatPlantsNeedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
