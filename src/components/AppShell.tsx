@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bot, BarChart3, BookOpen, CalendarDays, Flame, Gem, User, Bluetooth, CheckCircle2 } from "lucide-react";
+import { Bot, BarChart3, BookOpen, CalendarDays, Flame, Diamond, User, Bluetooth, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -27,7 +27,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
             <Flame className="h-4 w-4 text-warn" /> 25
           </div>
           <div className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm font-bold text-secondary-foreground" aria-label={`${t("Crystals")}: ${crystals}`}>
-            <Gem className="h-4 w-4 fill-crystal/30 text-crystal" /> {crystals}
+            <Diamond className="h-4 w-4 fill-crystal/30 text-crystal" /> {crystals}
           </div>
         </div>
         <h1 className="text-lg font-bold text-primary">{t(title)}</h1>
