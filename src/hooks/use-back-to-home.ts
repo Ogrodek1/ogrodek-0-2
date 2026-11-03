@@ -109,9 +109,11 @@ export function useBackToHome() {
     let pushed = false;
     const observer = new MutationObserver(() => {
       const open = dialogIsOpen();
+      console.debug("[dialog-watch]", JSON.stringify({ open, pushed, len: window.history.length }));
       if (open && !pushed) {
         pushed = true;
         window.history.pushState({ ...(window.history.state ?? {}), [DIALOG_KEY]: true }, "");
+        console.debug("[dialog-push]", JSON.stringify({ len: window.history.length, state: window.history.state }));
       } else if (!open && pushed) {
         pushed = false;
       }
