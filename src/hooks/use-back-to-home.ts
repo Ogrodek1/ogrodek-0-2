@@ -46,6 +46,7 @@ export function useBackToHome() {
     const onPopState = () => {
       const from = fromRef.current;
       const target = dialogIsOpen() ? from : backTargetFor(from);
+      console.debug("[back]", JSON.stringify({ from, target, path: window.location.pathname, routerPath: router.state.location.pathname }));
 
       if (dialogIsOpen()) {
         // Make sure the open panel closes even if the screen behind it stayed mounted.
