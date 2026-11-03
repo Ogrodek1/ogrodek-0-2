@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Extra history entries (back-button sentinel, open-panel buffer) must spread the existing `window.history.state` into the new entry: TanStack Router's `__TSR_key`/`__TSR_index` have to survive, or the router jumps to "/" on the next back press. Read the screen the user was on by mirroring `pushState`/`replaceState` calls (src/hooks/use-back-to-home.ts), never from React router state, which is already updated by the time a popstate listener runs.
