@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Bot, BarChart3, BookOpen, CalendarDays, Flame, User, Bluetooth, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { useDeviceStatus, useOnlineStatus } from "@/lib/device-status";
 
 const tabs = [
   { to: "/", icon: BarChart3, label: "Stats" },
@@ -11,6 +13,8 @@ const tabs = [
 ] as const;
 
 export function AppShell({ title, children }: { title: string; children: ReactNode }) {
+  const { bluetooth, deviceName } = useDeviceStatus();
+  const online = useOnlineStatus();
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
       <header className="sticky top-0 z-10 flex items-center justify-between bg-background/90 px-5 py-4 backdrop-blur">
@@ -18,9 +22,17 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
           <Flame className="h-4 w-4 text-warn" /> 25
         </div>
         <h1 className="text-lg font-bold text-primary">{title}</h1>
-        <div className="flex gap-2 text-primary">
-          <Bluetooth className="h-5 w-5" />
-          <CheckCircle2 className="h-5 w-5" />
+        <div className="flex gap-2">
+          <Bluetooth
+            className={cn("h-5 w-5", bluetooth ? "text-good" : "text-bad")}
+            role="img"
+            aria-label={bluetooth ? `Bluetooth: connected to ${deviceName ?? "device"}` : "Bluetooth: not connected"}
+          />
+          <CheckCircle2
+            className={cn("h-5 w-5", online ? "text-good" : "text-bad")}
+            role="img"
+            aria-label={online ? "Wi-Fi: connected" : "Wi-Fi: not connected"}
+          />
         </div>
       </header>
       <main className="flex-1 px-5 pb-28">{children}</main>

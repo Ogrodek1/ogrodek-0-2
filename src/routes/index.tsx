@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis, LabelList } from "recharts";
 import { Check, Droplet, Sun, Thermometer, Cloud, GlassWater, Link2, Wifi, WifiOff, Leaf, Bluetooth } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SENSORS, levelStatus, usePlantData, firebaseConfigured } from "@/lib/plant-data";
+import { useOnlineStatus, setBluetoothStatus, setBleLink, getBleLink, clearBleLink } from "@/lib/device-status";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,14 +33,7 @@ const WRITE_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 
 function Stats() {
   const { sensors, connected, setConnected, modes, mode, setModeId } = usePlantData();
-  const [online, setOnline] = useState(true);
-  useEffect(() => {
-    const upd = () => setOnline(navigator.onLine);
-    upd();
-    window.addEventListener("online", upd);
-    window.addEventListener("offline", upd);
-    return () => { window.removeEventListener("online", upd); window.removeEventListener("offline", upd); };
-  }, []);
+  const online = useOnlineStatus();
   const data = SENSORS.map((s) => {
     const v = sensors[s.key];
     return { ...s, value: v, pct: Math.min(100, (v / s.max) * 100), status: levelStatus(v, mode.ranges[s.key]) };
@@ -134,9 +128,13 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
       const dev = await bt.requestDevice({ acceptAllDevices: true, optionalServices: [SERVICE_UUID] });
       const server = await dev.gatt.connect();
       const c = await (await server.getPrimaryService(SERVICE_UUID)).getCharacteristic(WRITE_UUID);
-      dev.addEventListener("gattserverdisconnected", () => { setDevice(null); setCh(null); });
+      dev.addEventListener("gattserverdisconnected", () => {
+        setDevice(null); setCh(null); clearBleLink(); setBluetoothStatus(false);
+      });
       setDevice(dev);
       setCh(c);
+      setBleLink(dev, c);
+      setBluetoothStatus(true, dev.name ?? null);
       toast.success(`Connected to ${dev.name ?? "device"}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't connect");
@@ -146,10 +144,11 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
   };
 
   const send = async () => {
-    if (!ch) return;
+    const characteristic = ch ?? getBleLink().characteristic;
+    if (!characteristic) return;
     setBusy(true);
     try {
-      await ch.writeValue(new TextEncoder().encode(JSON.stringify({ ssid, password: pass })));
+      await (characteristic as any).writeValue(new TextEncoder().encode(JSON.stringify({ ssid, password: pass })));
       toast.success("Wi-Fi details sent to your device");
       onLinked();
       setPass("");

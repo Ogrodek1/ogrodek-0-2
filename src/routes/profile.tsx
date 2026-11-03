@@ -75,7 +75,7 @@ function SettingsSheet({ name, setName }: { name: string; setName: (n: string) =
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-primary"><Settings className="h-5 w-5" /></button>
+        <button aria-label="Settings" className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-primary"><Settings className="h-5 w-5" /></button>
       </SheetTrigger>
       <SheetContent className="w-full max-w-md overflow-y-auto">
         <SheetHeader><SheetTitle>Settings</SheetTitle></SheetHeader>
