@@ -71,6 +71,12 @@ const DICT: Record<Exclude<Lang, "en">, Record<string, string>> = {
   },
 };
 
+/** Feature modules register their own strings (all three languages). */
+export function addTranslations(extra: Record<Exclude<Lang, "en">, Record<string, string>>) {
+  Object.assign(DICT.ru, extra.ru);
+  Object.assign(DICT.be, extra.be);
+}
+
 let lang: Lang = "en";
 const subs = new Set<() => void>();
 

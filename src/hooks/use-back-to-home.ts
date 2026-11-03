@@ -10,8 +10,11 @@ function cleanPath(path: string) {
 }
 
 /** Where one back press should land: the badges screen steps back to Profile. */
-export function backTargetFor(path: string): "/profile" | "/" {
-  return cleanPath(path) === "/achievements" ? "/profile" : "/";
+export function backTargetFor(path: string): "/profile" | "/lessons" | "/" {
+  const p = cleanPath(path);
+  if (p === "/achievements") return "/profile";
+  if (p.startsWith("/lesson/")) return "/lessons";
+  return "/";
 }
 
 function dialogIsOpen() {

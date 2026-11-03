@@ -14,6 +14,10 @@ describe("Back button targets", () => {
     expect(backTargetFor("/achievements/")).toBe("/profile");
   });
 
+  it("returns to the Lessons list from inside a lesson", () => {
+    expect(backTargetFor("/lesson/what-plants-need")).toBe("/lessons");
+  });
+
   it("stays on the home screen once there", () => {
     expect(backTargetFor("/")).toBe("/");
   });
