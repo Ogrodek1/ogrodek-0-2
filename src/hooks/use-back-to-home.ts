@@ -40,7 +40,9 @@ export function useBackToHome() {
   useEffect(() => {
     if (!sentinelPushed) {
       sentinelPushed = true;
-      window.history.pushState(SENTINEL_STATE, "");
+      // Keep the router's own history fields in the new entry: dropping them
+      // breaks its bookkeeping and makes it jump to "/" on the next back press.
+      window.history.pushState({ ...(window.history.state ?? {}), [SENTINEL_KEY]: true }, "");
     }
 
     const onPopState = () => {
