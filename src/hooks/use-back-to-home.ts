@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
 
 const SENTINEL_KEY = "sproutBackSentinel";
+const DIALOG_KEY = "sproutDialogEntry";
 let sentinelPushed = false;
 
 function cleanPath(path: string) {
@@ -79,7 +80,6 @@ export function useBackToHome() {
       // The screen the user was on when the press came in.
       const from = stack[cursor] ?? window.location.pathname;
       const path = cleanPath(window.location.pathname);
-      console.debug("[back]", JSON.stringify({ from, path, stack: stack.slice(), cursor }));
       if (cursor + 1 < stack.length && stack[cursor + 1] === path) cursor += 1;
       else if (cursor - 1 >= 0 && stack[cursor - 1] === path) cursor -= 1;
       else {
@@ -90,7 +90,7 @@ export function useBackToHome() {
       const target = dialogIsOpen() ? from : backTargetFor(from);
 
       if (dialogIsOpen()) {
-        // Make sure the open panel closes even if the screen behind it stayed mounted.
+        // Close the open panel; the screen behind it stays.
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
       }
 
@@ -102,4 +102,21 @@ export function useBackToHome() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [router]);
+
+  // Give an open panel a history entry of its own, so the back press is spent
+  // closing it instead of moving to another screen.
+  useEffect(() => {
+    let pushed = false;
+    const observer = new MutationObserver(() => {
+      const open = dialogIsOpen();
+      if (open && !pushed) {
+        pushed = true;
+        window.history.pushState({ ...(window.history.state ?? {}), [DIALOG_KEY]: true }, "");
+      } else if (!open && pushed) {
+        pushed = false;
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 }
