@@ -27,13 +27,11 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
             className={cn("h-5 w-5", bluetooth ? "text-good" : "text-bad")}
             role="img"
             aria-label={bluetooth ? `Bluetooth: connected to ${deviceName ?? "device"}` : "Bluetooth: not connected"}
-            title={bluetooth ? `Bluetooth: connected to ${deviceName ?? "device"}` : "Bluetooth: not connected"}
           />
           <CheckCircle2
             className={cn("h-5 w-5", online ? "text-good" : "text-bad")}
             role="img"
             aria-label={online ? "Wi-Fi: connected" : "Wi-Fi: not connected"}
-            title={online ? "Wi-Fi: connected" : "Wi-Fi: not connected"}
           />
         </div>
       </header>
