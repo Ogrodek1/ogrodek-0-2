@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 
-const SENTINEL_STATE = { sproutBackSentinel: true };
+const SENTINEL_KEY = "sproutBackSentinel";
 let sentinelPushed = false;
 
 /** Where one back press should land: the badges screen steps back to Profile. */
