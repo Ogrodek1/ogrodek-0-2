@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FlagIcon } from "@/components/FlagIcon";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { useT, useLang, setLang, type Lang } from "@/lib/i18n";
 import { SENSORS, usePlantData } from "@/lib/plant-data";
@@ -91,11 +92,22 @@ function SettingsSheet({ name, setName }: { name: string; setName: (n: string) =
           <div className="grid gap-1.5">
             <label className="text-sm font-semibold">{t("Language")}</label>
             <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger className="rounded-xl">
+                <span className="flex items-center gap-2">
+                  <FlagIcon lang={lang} className="h-4 w-4" />
+                  <SelectValue />
+                </span>
+              </SelectTrigger>
               <SelectContent>
-                <SelectItem value="en">English</SelectItem>
-                <SelectItem value="ru">Русский</SelectItem>
-                <SelectItem value="be">Беларуская</SelectItem>
+                <SelectItem value="en" textValue="English">
+                  <span className="flex items-center gap-2"><FlagIcon lang="en" />English</span>
+                </SelectItem>
+                <SelectItem value="ru" textValue="Русский">
+                  <span className="flex items-center gap-2"><FlagIcon lang="ru" />Русский</span>
+                </SelectItem>
+                <SelectItem value="be" textValue="Беларуская">
+                  <span className="flex items-center gap-2"><FlagIcon lang="be" />Беларуская</span>
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
