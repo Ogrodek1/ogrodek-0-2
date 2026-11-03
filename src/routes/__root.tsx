@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { useBackToHome } from "@/hooks/use-back-to-home";
+import { loadSavedLang } from "@/lib/i18n";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -120,6 +121,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useBackToHome();
+  useEffect(() => { loadSavedLang(); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

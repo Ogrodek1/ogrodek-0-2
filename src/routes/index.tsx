@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SENSORS, levelStatus, usePlantData, firebaseConfigured } from "@/lib/plant-data";
+import { useT, translate } from "@/lib/i18n";
 import { useOnlineStatus, setBluetoothStatus, setBleLink, getBleLink, clearBleLink } from "@/lib/device-status";
 
 export const Route = createFileRoute("/")({
@@ -34,26 +35,27 @@ const WRITE_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 function Stats() {
   const { sensors, connected, setConnected, modes, mode, setModeId } = usePlantData();
   const online = useOnlineStatus();
+  const t = useT();
   const data = SENSORS.map((s) => {
     const v = sensors[s.key];
-    return { ...s, value: v, pct: Math.min(100, (v / s.max) * 100), status: levelStatus(v, mode.ranges[s.key]) };
+    return { ...s, label: t(s.label), value: v, pct: Math.min(100, (v / s.max) * 100), status: levelStatus(v, mode.ranges[s.key]) };
   });
 
   return (
     <AppShell title="Statistics">
       {!online && (
         <div role="status" className="mb-3 flex items-center gap-2 rounded-2xl bg-warn/15 px-3 py-2 text-sm font-semibold text-foreground">
-          <WifiOff className="h-4 w-4" />No Wi-Fi connection — showing last known readings
+          <WifiOff className="h-4 w-4" />{t("No Wi-Fi connection — showing last known readings")}
         </div>
       )}
       <div className="mb-4 flex items-center justify-between rounded-3xl bg-card p-4 shadow-soft">
         {connected ? (
           <p className="flex items-center gap-2 font-bold text-primary">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-good text-primary-foreground"><Check className="h-4 w-4" /></span>
-            Device linked
+            {t("Device linked")}
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">No device linked yet</p>
+          <p className="text-sm text-muted-foreground">{t("No device linked yet")}</p>
         )}
         <LinkDialog onLinked={() => setConnected(true)} />
       </div>
@@ -84,14 +86,14 @@ function Stats() {
           })}
         </div>
         <div className="mt-4 flex justify-center gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-good" />Optimal</span>
-          <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-warn" />Slightly off</span>
-          <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-bad" />Needs care</span>
+          <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-good" />{t("Optimal")}</span>
+          <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-warn" />{t("Slightly off")}</span>
+          <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-bad" />{t("Needs care")}</span>
         </div>
       </section>
 
       <section className="mt-5">
-        <h2 className="mb-2 font-bold text-primary">Plant mode</h2>
+        <h2 className="mb-2 font-bold text-primary">{t("Plant mode")}</h2>
         <div className="flex flex-col gap-2">
           {modes.map((m) => (
             <button
@@ -100,13 +102,13 @@ function Stats() {
               className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${m.id === mode.id ? "border-primary bg-secondary" : "border-border bg-card"}`}
             >
               <Leaf className="h-5 w-5 text-primary" />
-              <span className="flex-1 font-semibold">{m.name}</span>
+              <span className="flex-1 font-semibold">{t(m.name)}</span>
               <span className="flex items-center gap-1 text-xs text-muted-foreground"><Sun className="h-3 w-3" />{m.ranges.light.min}%+ <Droplet className="ml-1 h-3 w-3" />{m.ranges.soilMoisture.min}%+</span>
               {m.id === mode.id && <Check className="h-4 w-4 text-primary" />}
             </button>
           ))}
         </div>
-        {!firebaseConfigured && <p className="mt-4 text-center text-xs text-muted-foreground">Showing sample data until the database is connected.</p>}
+        {!firebaseConfigured && <p className="mt-4 text-center text-xs text-muted-foreground">{t("Showing sample data until the database is connected.")}</p>}
       </section>
     </AppShell>
   );
@@ -119,10 +121,11 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
   const [busy, setBusy] = useState(false);
   const [device, setDevice] = useState<any>(null);
   const [ch, setCh] = useState<any>(null);
+  const t = useT();
 
   const connect = async () => {
     const bt = (navigator as Navigator & { bluetooth?: any }).bluetooth;
-    if (!bt) { toast.error("Bluetooth isn't supported in this browser. Try Chrome on Android or desktop."); return; }
+    if (!bt) { toast.error(t("Bluetooth isn't supported in this browser. Try Chrome on Android or desktop.")); return; }
     setBusy(true);
     try {
       const dev = await bt.requestDevice({ acceptAllDevices: true, optionalServices: [SERVICE_UUID] });
@@ -135,9 +138,9 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
       setCh(c);
       setBleLink(dev, c);
       setBluetoothStatus(true, dev.name ?? null);
-      toast.success(`Connected to ${dev.name ?? "device"}`);
+      toast.success(`${translate("Connected to")} ${dev.name ?? translate("device")}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't connect");
+      toast.error(e instanceof Error ? e.message : t("Couldn't connect"));
     } finally {
       setBusy(false);
     }
@@ -149,12 +152,12 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
     setBusy(true);
     try {
       await (characteristic as any).writeValue(new TextEncoder().encode(JSON.stringify({ ssid, password: pass })));
-      toast.success("Wi-Fi details sent to your device");
+      toast.success(t("Wi-Fi details sent to your device"));
       onLinked();
       setPass("");
       setOpen(false);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't send");
+      toast.error(e instanceof Error ? e.message : t("Couldn't send"));
     } finally {
       setBusy(false);
     }
@@ -163,21 +166,21 @@ function LinkDialog({ onLinked }: { onLinked: () => void }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" className="rounded-full"><Link2 className="h-4 w-4" />Link</Button>
+        <Button size="sm" className="rounded-full"><Link2 className="h-4 w-4" />{t("Link")}</Button>
       </DialogTrigger>
       <DialogContent className="rounded-3xl">
-        <DialogHeader><DialogTitle>Link your device</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{t("Link your device")}</DialogTitle></DialogHeader>
         <div className="flex items-center justify-between rounded-2xl border border-border p-3">
           <span className="flex items-center gap-2 text-sm">
             <Bluetooth className="h-4 w-4 text-primary" />
-            {device ? <b>{device.name ?? "Device"} connected</b> : "Step 1: connect via Bluetooth"}
+            {device ? <b>{device.name ?? t("Device")} {t("connected")}</b> : t("Step 1: connect via Bluetooth")}
           </span>
-          {!device && <Button size="sm" variant="secondary" disabled={busy} onClick={connect} className="rounded-full">{busy ? "…" : "Connect"}</Button>}
+          {!device && <Button size="sm" variant="secondary" disabled={busy} onClick={connect} className="rounded-full">{busy ? "…" : t("Connect")}</Button>}
         </div>
-        <p className="text-sm text-muted-foreground">Step 2: enter your Wi-Fi name and password.</p>
-        <Input placeholder="Wi-Fi network name" value={ssid} onChange={(e) => setSsid(e.target.value)} disabled={!device} />
-        <Input placeholder="Wi-Fi password" type="password" value={pass} onChange={(e) => setPass(e.target.value)} disabled={!device} />
-        <Button disabled={!device || !ssid || busy} onClick={send} className="rounded-full"><Wifi className="h-4 w-4" />{busy ? "Sending…" : "Send to device"}</Button>
+        <p className="text-sm text-muted-foreground">{t("Step 2: enter your Wi-Fi name and password.")}</p>
+        <Input placeholder={t("Wi-Fi network name")} value={ssid} onChange={(e) => setSsid(e.target.value)} disabled={!device} />
+        <Input placeholder={t("Wi-Fi password")} type="password" value={pass} onChange={(e) => setPass(e.target.value)} disabled={!device} />
+        <Button disabled={!device || !ssid || busy} onClick={send} className="rounded-full"><Wifi className="h-4 w-4" />{busy ? t("Sending…") : t("Send to device")}</Button>
       </DialogContent>
     </Dialog>
   );

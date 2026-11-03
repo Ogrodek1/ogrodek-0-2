@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Bot, BarChart3, BookOpen, CalendarDays, Flame, User, Bluetooth, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 import { useDeviceStatus, useOnlineStatus } from "@/lib/device-status";
 
 const tabs = [
@@ -15,23 +16,24 @@ const tabs = [
 export function AppShell({ title, children }: { title: string; children: ReactNode }) {
   const { bluetooth, deviceName } = useDeviceStatus();
   const online = useOnlineStatus();
+  const t = useT();
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
       <header className="sticky top-0 z-10 flex items-center justify-between bg-background/90 px-5 py-4 backdrop-blur">
         <div className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm font-bold text-secondary-foreground">
           <Flame className="h-4 w-4 text-warn" /> 25
         </div>
-        <h1 className="text-lg font-bold text-primary">{title}</h1>
+        <h1 className="text-lg font-bold text-primary">{t(title)}</h1>
         <div className="flex gap-2">
           <Bluetooth
             className={cn("h-5 w-5", bluetooth ? "text-good" : "text-bad")}
             role="img"
-            aria-label={bluetooth ? `Bluetooth: connected to ${deviceName ?? "device"}` : "Bluetooth: not connected"}
+            aria-label={bluetooth ? `${t("Bluetooth: connected to")} ${deviceName ?? t("device")}` : t("Bluetooth: not connected")}
           />
           <CheckCircle2
             className={cn("h-5 w-5", online ? "text-good" : "text-bad")}
             role="img"
-            aria-label={online ? "Wi-Fi: connected" : "Wi-Fi: not connected"}
+            aria-label={online ? t("Wi-Fi: connected") : t("Wi-Fi: not connected")}
           />
         </div>
       </header>
@@ -46,7 +48,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
                 className="flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 text-xs text-muted-foreground transition-colors data-[status=active]:bg-secondary data-[status=active]:text-primary"
               >
                 <Icon className="h-5 w-5" />
-                {label}
+                {t(label)}
               </Link>
             </li>
           ))}

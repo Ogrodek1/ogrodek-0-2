@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ACHIEVEMENTS } from "@/lib/achievements";
+import { useT, useLang, setLang, type Lang } from "@/lib/i18n";
 import { SENSORS, usePlantData } from "@/lib/plant-data";
 
 export const Route = createFileRoute("/profile")({
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/profile")({
 
 function Profile() {
   const { sensors } = usePlantData();
+  const t = useT();
   const [avatar, setAvatar] = useState<string | null>(null);
   const [name, setName] = useState("Alex Michaellson");
   const top = SENSORS.filter((s) => ["soilMoisture", "light", "temperature"].includes(s.key));
@@ -37,33 +39,33 @@ function Profile() {
       </div>
       <div className="flex flex-col items-center">
         <label className="relative grid h-28 w-28 cursor-pointer place-items-center overflow-hidden rounded-full bg-leaf text-5xl shadow-soft">
-          {avatar ? <img src={avatar} alt="Avatar" className="h-full w-full object-cover" /> : "🌻"}
+          {avatar ? <img src={avatar} alt={t("Avatar")} className="h-full w-full object-cover" /> : "🌻"}
           <span className="absolute bottom-1 right-1 grid h-7 w-7 place-items-center rounded-full bg-card text-primary"><Camera className="h-4 w-4" /></span>
           <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && setAvatar(URL.createObjectURL(e.target.files[0]))} />
         </label>
         <h2 className="mt-3 text-2xl font-bold text-primary">{name}</h2>
-        <p className="text-sm text-muted-foreground">Rank: Novice</p>
+        <p className="text-sm text-muted-foreground">{t("Rank: Novice")}</p>
       </div>
 
-      <h3 className="mb-2 mt-6 font-bold text-primary">Most used stats</h3>
+      <h3 className="mb-2 mt-6 font-bold text-primary">{t("Most used stats")}</h3>
       <div className="grid grid-cols-3 gap-3">
         {top.map((s) => (
           <div key={s.key} className="rounded-2xl bg-card p-3 text-center shadow-soft">
             <p className="text-xl font-bold text-primary">{sensors[s.key]}{s.unit}</p>
-            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="text-xs text-muted-foreground">{t(s.label)}</p>
           </div>
         ))}
       </div>
 
       <div className="mb-2 mt-6 flex items-center justify-between">
-        <h3 className="font-bold text-primary">Achievements</h3>
-        <Link to="/achievements" className="text-sm text-muted-foreground">See all</Link>
+        <h3 className="font-bold text-primary">{t("Achievements")}</h3>
+        <Link to="/achievements" className="text-sm text-muted-foreground">{t("See all")}</Link>
       </div>
       <div className="flex gap-3">
         {ACHIEVEMENTS.filter((a) => a.unlocked).map((a) => (
           <div key={a.name} className="flex-1 rounded-2xl bg-card p-3 text-center shadow-soft">
             <div className="text-3xl">{a.icon}</div>
-            <p className="text-xs font-semibold">{a.name}</p>
+            <p className="text-xs font-semibold">{t(a.name)}</p>
           </div>
         ))}
       </div>
@@ -72,21 +74,23 @@ function Profile() {
 }
 
 function SettingsSheet({ name, setName }: { name: string; setName: (n: string) => void }) {
+  const t = useT();
+  const lang = useLang();
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button aria-label="Settings" className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-primary"><Settings className="h-5 w-5" /></button>
+        <button aria-label={t("Settings")} className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-primary"><Settings className="h-5 w-5" /></button>
       </SheetTrigger>
       <SheetContent className="w-full max-w-md overflow-y-auto">
-        <SheetHeader><SheetTitle>Settings</SheetTitle></SheetHeader>
+        <SheetHeader><SheetTitle>{t("Settings")}</SheetTitle></SheetHeader>
         <div className="mt-4 grid gap-5 px-4">
           <div className="grid gap-1.5">
-            <label className="text-sm font-semibold">Name</label>
+            <label className="text-sm font-semibold">{t("Name")}</label>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="grid gap-1.5">
-            <label className="text-sm font-semibold">Language</label>
-            <Select defaultValue="en">
+            <label className="text-sm font-semibold">{t("Language")}</label>
+            <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="en">English</SelectItem>
@@ -96,18 +100,18 @@ function SettingsSheet({ name, setName }: { name: string; setName: (n: string) =
             </Select>
           </div>
           <div className="grid gap-1.5">
-            <label className="text-sm font-semibold">Login</label>
+            <label className="text-sm font-semibold">{t("Login")}</label>
             <Input defaultValue="alex.m" />
           </div>
           <div className="grid gap-1.5">
-            <label className="text-sm font-semibold">New password</label>
+            <label className="text-sm font-semibold">{t("New password")}</label>
             <Input type="password" placeholder="••••••••" />
           </div>
           <div className="grid gap-1.5">
-            <label className="text-sm font-semibold">Linked email</label>
+            <label className="text-sm font-semibold">{t("Linked email")}</label>
             <Input type="email" placeholder="you@example.com" />
           </div>
-          <Button className="rounded-full" onClick={() => toast.success("Settings saved")}>Save</Button>
+          <Button className="rounded-full" onClick={() => toast.success(t("Settings saved"))}>{t("Save")}</Button>
         </div>
       </SheetContent>
     </Sheet>
