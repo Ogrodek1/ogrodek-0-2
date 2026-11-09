@@ -94,6 +94,7 @@ function Stats() {
           <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-warn" />{t("Slightly off")}</span>
           <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-bad" />{t("Needs care")}</span>
         </div>
+        </div>
       </section>
 
       <section className="mt-5">
