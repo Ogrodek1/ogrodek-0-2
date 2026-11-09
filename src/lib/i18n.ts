@@ -10,7 +10,7 @@ const DICT: Record<Exclude<Lang, "en">, Record<string, string>> = {
     Statistics: "Статистика", "AI helper": "ИИ-помощник", Calendar: "Календарь", Achievements: "Достижения",
     "Bluetooth: connected to": "Bluetooth: подключено к", "Bluetooth: not connected": "Bluetooth: не подключено",
     "Wi-Fi: connected": "Wi-Fi: подключено", "Wi-Fi: not connected": "Wi-Fi: не подключено", device: "устройство",
-    "No Wi-Fi connection — showing last known readings": "Нет Wi-Fi — показаны последние данные",
+    "No Wi-Fi connection — showing last known readings": "Нет Wi-Fi — показаны последние данные", "No Wi-Fi connection": "Нет подключения к Wi-Fi",
     "Device linked": "Устройство подключено", "No device linked yet": "Устройство ещё не подключено",
     Optimal: "Оптимально", "Slightly off": "Немного не так", "Needs care": "Нужен уход",
     "Plant mode": "Режим растения", Default: "По умолчанию", Radishes: "Редис", Cactus: "Кактус", Automatic: "Автоматический",

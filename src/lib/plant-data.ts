@@ -73,9 +73,11 @@ export function usePlantData() {
         console.error(e);
       }
     };
-    load();
-    const t = setInterval(load, 5000);
-    return () => { alive = false; clearInterval(t); };
+    const tick = () => { if (navigator.onLine) void load(); };
+    tick();
+    const t = setInterval(tick, 5000);
+    window.addEventListener("online", tick);
+    return () => { alive = false; clearInterval(t); window.removeEventListener("online", tick); };
   }, []);
 
   const setModeId = async (id: string) => {
