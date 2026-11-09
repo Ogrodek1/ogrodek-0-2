@@ -44,8 +44,8 @@ function Stats() {
   return (
     <AppShell title="Statistics">
       {!online && (
-        <div role="status" className="mb-3 flex items-center gap-2 rounded-2xl bg-warn/15 px-3 py-2 text-sm font-semibold text-foreground">
-          <WifiOff className="h-4 w-4" />{t("No Wi-Fi connection — showing last known readings")}
+        <div role="alert" className="sticky top-16 z-10 mb-3 flex items-center gap-2 rounded-2xl border border-bad/40 bg-card px-3 py-2 text-sm font-bold text-bad shadow-soft">
+          <WifiOff className="h-4 w-4 shrink-0" />{t("No Wi-Fi connection")}
         </div>
       )}
       <div className="mb-4 flex items-center justify-between rounded-3xl bg-card p-4 shadow-soft">
@@ -60,7 +60,11 @@ function Stats() {
         <LinkDialog onLinked={() => setConnected(true)} />
       </div>
 
-      <section className={`rounded-3xl bg-card p-4 shadow-soft transition-opacity ${online ? "" : "opacity-40 grayscale"}`}>
+      <section className={`relative rounded-3xl bg-card p-4 shadow-soft`}>
+        {!online && (
+          <p className="absolute inset-0 z-10 grid place-items-center text-center text-lg font-bold text-bad">{t("No Wi-Fi connection")}</p>
+        )}
+        <div className={`transition-all ${online ? "" : "pointer-events-none select-none opacity-50 blur-sm"}`}>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 24, right: 0, left: 0, bottom: 0 }}>
@@ -89,6 +93,7 @@ function Stats() {
           <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-good" />{t("Optimal")}</span>
           <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-warn" />{t("Slightly off")}</span>
           <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full bg-bad" />{t("Needs care")}</span>
+        </div>
         </div>
       </section>
 

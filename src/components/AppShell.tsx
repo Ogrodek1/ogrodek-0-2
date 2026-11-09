@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bot, BarChart3, BookOpen, CalendarDays, Flame, Diamond, User, Bluetooth, CheckCircle2 } from "lucide-react";
+import { Bot, BarChart3, BookOpen, CalendarDays, Flame, Diamond, User, Bluetooth, Wifi } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -37,7 +37,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
             role="img"
             aria-label={bluetooth ? `${t("Bluetooth: connected to")} ${deviceName ?? t("device")}` : t("Bluetooth: not connected")}
           />
-          <CheckCircle2
+          <Wifi
             className={cn("h-5 w-5", online ? "text-good" : "text-bad")}
             role="img"
             aria-label={online ? t("Wi-Fi: connected") : t("Wi-Fi: not connected")}
