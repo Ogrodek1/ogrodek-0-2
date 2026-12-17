@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Bot, BarChart3, BookOpen, CalendarDays, Flame, Diamond, User, Bluetooth, Wifi } from "lucide-react";
+import { Bot, BarChart3, BookOpen, CalendarDays, Flame, Diamond, User, Wifi } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import { useCrystals } from "@/lib/crystals";
-import { useDeviceStatus, useOnlineStatus } from "@/lib/device-status";
+import { useOnlineStatus } from "@/lib/device-status";
 
 const tabs = [
   { to: "/", icon: BarChart3, label: "Stats" },
@@ -15,7 +15,6 @@ const tabs = [
 ] as const;
 
 export function AppShell({ title, children }: { title: string; children: ReactNode }) {
-  const { bluetooth, deviceName } = useDeviceStatus();
   const online = useOnlineStatus();
   const t = useT();
   const crystals = useCrystals();
@@ -32,11 +31,6 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
         </div>
         <h1 className="text-lg font-bold text-primary">{t(title)}</h1>
         <div className="flex gap-2">
-          <Bluetooth
-            className={cn("h-5 w-5", bluetooth ? "text-good" : "text-bad")}
-            role="img"
-            aria-label={bluetooth ? `${t("Bluetooth: connected to")} ${deviceName ?? t("device")}` : t("Bluetooth: not connected")}
-          />
           <Wifi
             className={cn("h-5 w-5", online ? "text-good" : "text-bad")}
             role="img"

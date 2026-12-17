@@ -4,7 +4,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { AppShell } from "@/components/AppShell";
-import { setBluetoothStatus, setOnlineStatus } from "@/lib/device-status";
+import { setOnlineStatus } from "@/lib/device-status";
 import { routeTree } from "@/routeTree.gen";
 
 function renderShell() {
@@ -21,29 +21,17 @@ function renderShell() {
   );
 }
 
-const bluetoothIcon = () => screen.getByRole("img", { name: /^Bluetooth/ });
 const wifiIcon = () => screen.getByRole("img", { name: /^Wi-Fi/ });
 
 describe("Header connection icons", () => {
   beforeEach(() => {
-    setBluetoothStatus(false);
     setOnlineStatus(true);
   });
   afterEach(cleanup);
 
-  it("shows the Bluetooth mark red while no device is linked", () => {
+  it("does not offer Bluetooth pairing", () => {
     renderShell();
-
-    expect(bluetoothIcon()).toHaveClass("text-bad");
-    expect(bluetoothIcon()).not.toHaveClass("text-good");
-  });
-
-  it("shows the Bluetooth mark green and names the device once linked", () => {
-    renderShell();
-    act(() => setBluetoothStatus(true, "Ogrodek"));
-
-    expect(bluetoothIcon()).toHaveClass("text-good");
-    expect(bluetoothIcon()).toHaveAccessibleName("Bluetooth: connected to Ogrodek");
+    expect(screen.queryByRole("img", { name: /^Bluetooth/ })).not.toBeInTheDocument();
   });
 
   it("shows the Wi-Fi mark red while the phone has no connection", () => {

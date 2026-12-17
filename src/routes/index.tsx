@@ -1,15 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis, LabelList } from "recharts";
-import { Check, Droplet, Sun, Thermometer, Cloud, GlassWater, Link2, Wifi, WifiOff, Leaf, Bluetooth } from "lucide-react";
-import { toast } from "sonner";
+import { Check, Droplet, Sun, Thermometer, Cloud, GlassWater, WifiOff, Leaf } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { WifiProvisioning } from "@/components/WifiProvisioning";
 import { SENSORS, levelStatus, usePlantData, firebaseConfigured } from "@/lib/plant-data";
-import { useT, translate } from "@/lib/i18n";
-import { useOnlineStatus, setBluetoothStatus, setBleLink, getBleLink, clearBleLink } from "@/lib/device-status";
+import { useT } from "@/lib/i18n";
+import { useOnlineStatus } from "@/lib/device-status";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,12 +24,8 @@ export const Route = createFileRoute("/")({
 const icons = { soilMoisture: Droplet, temperature: Thermometer, humidity: Cloud, light: Sun, waterLevel: GlassWater };
 const colorVar = { good: "var(--good)", warn: "var(--warn)", bad: "var(--bad)" };
 
-// Common ESP32 BLE UART-style UUIDs; match these in the device firmware.
-const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-const WRITE_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
-
 function Stats() {
-  const { sensors, connected, setConnected, modes, mode, setModeId } = usePlantData();
+  const { sensors, connected, modes, mode, setModeId } = usePlantData();
   const online = useOnlineStatus();
   const t = useT();
   const data = SENSORS.map((s) => {
@@ -57,7 +49,7 @@ function Stats() {
         ) : (
           <p className="text-sm text-muted-foreground">{t("No device linked yet")}</p>
         )}
-        <LinkDialog onLinked={() => setConnected(true)} />
+        <WifiProvisioning />
       </div>
 
       <section className={`relative rounded-3xl bg-card p-4 shadow-soft`}>
@@ -119,74 +111,3 @@ function Stats() {
   );
 }
 
-function LinkDialog({ onLinked }: { onLinked: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [ssid, setSsid] = useState("");
-  const [pass, setPass] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [device, setDevice] = useState<any>(null);
-  const [ch, setCh] = useState<any>(null);
-  const t = useT();
-
-  const connect = async () => {
-    const bt = (navigator as Navigator & { bluetooth?: any }).bluetooth;
-    if (!bt) { toast.error(t("Bluetooth isn't supported in this browser. Try Chrome on Android or desktop.")); return; }
-    setBusy(true);
-    try {
-      const dev = await bt.requestDevice({ acceptAllDevices: true, optionalServices: [SERVICE_UUID] });
-      const server = await dev.gatt.connect();
-      const c = await (await server.getPrimaryService(SERVICE_UUID)).getCharacteristic(WRITE_UUID);
-      dev.addEventListener("gattserverdisconnected", () => {
-        setDevice(null); setCh(null); clearBleLink(); setBluetoothStatus(false);
-      });
-      setDevice(dev);
-      setCh(c);
-      setBleLink(dev, c);
-      setBluetoothStatus(true, dev.name ?? null);
-      toast.success(`${translate("Connected to")} ${dev.name ?? translate("device")}`);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("Couldn't connect"));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const send = async () => {
-    const characteristic = ch ?? getBleLink().characteristic;
-    if (!characteristic) return;
-    setBusy(true);
-    try {
-      await (characteristic as any).writeValue(new TextEncoder().encode(JSON.stringify({ ssid, password: pass })));
-      toast.success(t("Wi-Fi details sent to your device"));
-      onLinked();
-      setPass("");
-      setOpen(false);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("Couldn't send"));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" className="rounded-full"><Link2 className="h-4 w-4" />{t("Link")}</Button>
-      </DialogTrigger>
-      <DialogContent className="rounded-3xl">
-        <DialogHeader><DialogTitle>{t("Link your device")}</DialogTitle></DialogHeader>
-        <div className="flex items-center justify-between rounded-2xl border border-border p-3">
-          <span className="flex items-center gap-2 text-sm">
-            <Bluetooth className="h-4 w-4 text-primary" />
-            {device ? <b>{device.name ?? t("Device")} {t("connected")}</b> : t("Step 1: connect via Bluetooth")}
-          </span>
-          {!device && <Button size="sm" variant="secondary" disabled={busy} onClick={connect} className="rounded-full">{busy ? "…" : t("Connect")}</Button>}
-        </div>
-        <p className="text-sm text-muted-foreground">{t("Step 2: enter your Wi-Fi name and password.")}</p>
-        <Input placeholder={t("Wi-Fi network name")} value={ssid} onChange={(e) => setSsid(e.target.value)} disabled={!device} />
-        <Input placeholder={t("Wi-Fi password")} type="password" value={pass} onChange={(e) => setPass(e.target.value)} disabled={!device} />
-        <Button disabled={!device || !ssid || busy} onClick={send} className="rounded-full"><Wifi className="h-4 w-4" />{busy ? t("Sending…") : t("Send to device")}</Button>
-      </DialogContent>
-    </Dialog>
-  );
-}
